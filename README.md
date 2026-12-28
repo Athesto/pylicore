@@ -52,6 +52,10 @@ El resultado es `dist/Pylicore.exe`. PyInstaller incluye Python, pywebview y los
 
 La etiqueta `v0.1.0` (o la correspondiente a la versión de `pyproject.toml`) activa GitHub Actions, que verifica las pruebas de Python, los binarios incluidos, la conversión MKV y la reproducción en WebView2 antes de publicar el ejecutable portable de Windows y el script Python. El ejecutable incluye FFmpeg y ffprobe, compilados desde sus fuentes en CI. Los usuarios de Windows solo descargan Pylicore.exe; WebView2 viene incluido en Windows 11. La publicación adjunta también las fuentes exactas de FFmpeg y x264 y su licencia GPLv2 para consulta.
 
+## Privacidad
+
+Pylicore procesa los archivos en el equipo sin incorporar telemetría. Consulta la [declaración de privacidad](https://athesto.github.io/pylicore/privacy.html) para conocer el tratamiento de archivos, marcas y conexiones locales.
+
 ## Organización del proyecto
 
 - `pylicore.py`: aplicación completa, con HTML, CSS y JavaScript integrados.

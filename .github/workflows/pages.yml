@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - index.html
+      - privacy.html
       - assets/pylicore-logo.png
       - assets/mac-view.png
       - .github/workflows/pages.yml
@@ -31,7 +32,7 @@ jobs:
       - name: Prepare website
         run: |
           mkdir -p site/assets
-          cp index.html site/
+          cp index.html privacy.html site/
           cp assets/pylicore-logo.png assets/mac-view.png site/assets/
       - uses: actions/upload-pages-artifact@v4
         with:
