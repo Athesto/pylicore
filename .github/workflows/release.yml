@@ -1,0 +1,54 @@
+name: Desktop release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Verify version and source
+        shell: pwsh
+        run: |
+          $version = python -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])"
+          if ($env:GITHUB_REF_NAME -ne "v$version") { throw 'Tag and project version differ.' }
+          python -m py_compile pylicore.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests
+          exit $LASTEXITCODE
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            git make mingw-w64-x86_64-gcc mingw-w64-x86_64-pkgconf
+            mingw-w64-x86_64-nasm
+      - name: Build FFmpeg and collect source
+        shell: msys2 {0}
+        run: bash scripts/build-ffmpeg.sh
+      - name: Build portable executable
+        shell: pwsh
+        run: ./build-windows.ps1
+      - name: Verify bundled tools, MKV conversion and WebView2 playback
+        timeout-minutes: 3
+        shell: pwsh
+        run: |
+          $env:Path = "$env:SystemRoot\System32;$env:SystemRoot"
+          $result = Start-Process -FilePath .\dist\Pylicore.exe -ArgumentList '--smoke-test-ui' -Wait -PassThru
+          exit $result.ExitCode
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create $env:GITHUB_REF_NAME dist/Pylicore.exe pylicore.py dist/FFmpeg-source.tar.gz ffmpeg/LICENSE.txt --verify-tag --generate-notes
+          exit $LASTEXITCODE
